@@ -2,6 +2,7 @@ import { requireOwner } from '@/lib/auth';
 import { fetchClientsWithStatus } from '@/lib/db';
 import { Navigation } from '@/components/Navigation';
 import { Card, Button, StatusBadge } from '@/components/UIComponents';
+import { SubmitButton } from '@/components/SubmitButton';
 import { recordAttendanceAction, deleteAttendanceAction } from '@/app/actions/attendance';
 import { CalendarCheck, CheckCircle, Search } from 'lucide-react';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
@@ -179,16 +180,14 @@ export default async function AttendancePage({
                       <span>Ya entró hoy</span>
                     </span>
                     <form action={deleteAttendanceAction.bind(null, c.id, attendedMap.get(c.id)!.id)}>
-                      <Button variant="secondary" size="sm" type="submit">
+                      <SubmitButton variant="secondary" size="sm" loadingText="Deshaciendo...">
                         Deshacer
-                      </Button>
+                      </SubmitButton>
                     </form>
                   </div>
                 ) : (
                   <form action={recordAttendanceAction.bind(null, c.id)}>
-                    <Button variant="primary" size="sm" type="submit">
-                      Marcar Ingreso
-                    </Button>
+                    <SubmitButton size="sm" loadingText="Registrando...">Marcar Ingreso</SubmitButton>
                   </form>
                 )}
               </Card>

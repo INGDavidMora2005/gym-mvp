@@ -7,6 +7,7 @@ import { Card, Button, StatusBadge } from '@/components/UIComponents';
 import { ClientForm } from '@/components/ClientForm';
 import { VoidPaymentForm } from '@/components/VoidPaymentForm';
 import { RenewButton } from '@/components/RenewButton';
+import { SubmitButton } from '@/components/SubmitButton';
 import { deleteAttendanceAction } from '@/app/actions/attendance';
 import { softDeleteClientAction, updateClientAction } from '@/app/actions/clients';
 import { ArrowLeft, MessageCircle, Trash2, CheckCircle, Clock } from 'lucide-react';
@@ -150,10 +151,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 
             <div className="pt-4 border-t border-ink-200 flex justify-end">
               <form action={softDeleteClientAction.bind(null, id)}>
-                <Button variant="danger" size="sm" type="submit">
+                <SubmitButton variant="danger" size="sm" loadingText="Eliminando...">
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Eliminar Cliente</span>
-                </Button>
+                </SubmitButton>
               </form>
             </div>
           </Card>
@@ -247,9 +248,9 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                         Eliminar
                       </summary>
                       <form action={deleteAttendanceAction.bind(null, id, a.id)}>
-                        <Button variant="danger" size="sm" type="submit" className="mt-1">
+                        <SubmitButton variant="danger" size="sm" loadingText="Eliminando..." className="mt-1">
                           Confirmar eliminación
-                        </Button>
+                        </SubmitButton>
                       </form>
                     </details>
                   </div>
