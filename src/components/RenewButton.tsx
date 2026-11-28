@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { renewClientAction } from '@/app/actions/payments';
 import { Button } from './UIComponents';
 import { formatCOP, FIXED_FEE_COP } from '@/lib/utils';
@@ -15,25 +15,24 @@ interface RenewButtonProps {
 
 export function RenewButton({ clientId, habitualMethod, fee = FIXED_FEE_COP }: RenewButtonProps) {
   const [showPanel, setShowPanel] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>(habitualMethod);
   const [renewError, setRenewError] = useState<string | null>(null);
 
   const PAYMENT_METHODS: PaymentMethod[] = ['EFECTIVO', 'NEQUI', 'DAVPLATA', 'PSE', 'OTRO'];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setRenewError(null);
-    try {
-      await renewClientAction(clientId, selectedMethod);
-      setShowPanel(false);
-    } catch (e) {
-      console.error('[handleSubmit]', e);
-      setRenewError('No se pudo renovar. Intenta de nuevo.');
-    } finally {
-      setLoading(false);
-    }
+    startTransition(async () => {
+      try {
+        await renewClientAction(clientId, selectedMethod);
+        setShowPanel(false);
+      } catch (e) {
+        console.error('[handleSubmit]', e);
+        setRenewError('No se pudo renovar. Intenta de nuevo.');
+      }
+    });
   };
 
   const handleCancel = () => {
@@ -53,7 +52,7 @@ export function RenewButton({ clientId, habitualMethod, fee = FIXED_FEE_COP }: R
             <select
               id={`payment-method-detail-${clientId}`}
               className="flex-1 px-3 py-2 text-sm border border-ink-200 rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={loading}
+              disabled={isPending}
               value={selectedMethod}
               onChange={(e) => setSelectedMethod(e.target.value as PaymentMethod)}
             >
@@ -65,11 +64,20 @@ export function RenewButton({ clientId, habitualMethod, fee = FIXED_FEE_COP }: R
             </select>
           </div>
           <div className="flex gap-2">
-            <Button variant="primary" size="sm" className="flex-1" type="submit" disabled={loading}>
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Confirmar {formatCOP(fee)}</span>
+            <Button variant="primary" size="sm" className="flex-1" type="submit" disabled={isPending}>
+              {isPending ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Procesando...</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Confirmar {formatCOP(fee)}</span>
+                </>
+              )}
             </Button>
-            <Button variant="ghost" size="sm" type="button" onClick={handleCancel} disabled={loading}>
+            <Button variant="ghost" size="sm" type="button" onClick={handleCancel} disabled={isPending}>
               <X className="w-3.5 h-3.5" />
               <span>Cancelar</span>
             </Button>
@@ -84,7 +92,7 @@ export function RenewButton({ clientId, habitualMethod, fee = FIXED_FEE_COP }: R
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); setShowPanel(true); }} className="flex-1 sm:flex-initial">
-      <Button variant="primary" type="submit" className="w-full">
+      <Button variant="primary" type="submit" className="w-full" disabled={isPending}>
         <RefreshCw className="w-4 h-4" />
         <span>Renovar {formatCOP(fee)}</span>
       </Button>

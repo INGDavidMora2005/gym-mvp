@@ -47,7 +47,7 @@ export function VoidPaymentForm({
             <p className="text-xs text-red-600 mt-1">{state.error}</p>
           )}
         </div>
-        <SubmitButton>Confirmar Anulación</SubmitButton>
+        <SubmitButton loadingText="Anulando...">Confirmar Anulación</SubmitButton>
       </form>
     </details>
   );

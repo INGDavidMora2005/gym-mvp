@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { Search, RefreshCw, MessageCircle, Phone, UserCheck, Calendar, X } from 'lucide-react';
 import { ClientWithStatus, PaymentMethod } from '@/types';
 import { StatusBadge, Button } from './UIComponents';
@@ -38,6 +38,7 @@ export function ClientList({
 }) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [renewPanel, setRenewPanel] = useState<{ clientId: string; habitualMethod: PaymentMethod } | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const handleRenewClick = (clientId: string, habitualMethod: PaymentMethod) => {
     setRenewPanel({ clientId, habitualMethod });
@@ -45,33 +46,37 @@ export function ClientList({
 
   const [renewError, setRenewError] = useState<string | null>(null);
 
-  const handleRenewConfirm = async (paymentMethod: string) => {
+  const handleRenewConfirm = (paymentMethod: string) => {
     if (!renewPanel) return;
     const { clientId } = renewPanel;
     setLoadingId(clientId);
     setRenewError(null);
-    try {
-      await onRenew(clientId, paymentMethod);
-      setRenewPanel(null);
-    } catch (e) {
-      console.error('[handleRenewConfirm]', e);
-      setRenewError('No se pudo renovar. Intenta de nuevo.');
-    } finally {
-      setLoadingId(null);
-    }
+    startTransition(async () => {
+      try {
+        await onRenew(clientId, paymentMethod);
+        setRenewPanel(null);
+      } catch (e) {
+        console.error('[handleRenewConfirm]', e);
+        setRenewError('No se pudo renovar. Intenta de nuevo.');
+      } finally {
+        setLoadingId(null);
+      }
+    });
   };
 
   const handleRenewCancel = () => {
     setRenewPanel(null);
   };
 
-  const handleAttendanceClick = async (clientId: string) => {
+  const handleAttendanceClick = (clientId: string) => {
     setLoadingId(clientId);
-    try {
-      await onRecordAttendance(clientId);
-    } finally {
-      setLoadingId(null);
-    }
+    startTransition(async () => {
+      try {
+        await onRecordAttendance(clientId);
+      } finally {
+        setLoadingId(null);
+      }
+    });
   };
 
   const buildStatusUrl = (status: string) => {
@@ -205,7 +210,7 @@ export function ClientList({
                       <select
                         id={`payment-method-${c.id}`}
                         className="flex-1 px-3 py-2 text-sm border border-ink-200 rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={loadingId === c.id}
+                        disabled={loadingId === c.id || isPending}
                         defaultValue={renewPanel.habitualMethod}
                         onChange={(e) => handleRenewConfirm(e.target.value)}
                       >
@@ -221,17 +226,26 @@ export function ClientList({
                         variant="primary"
                         size="sm"
                         className="flex-1"
-                        disabled={loadingId === c.id}
+                        disabled={loadingId === c.id || isPending}
                         onClick={() => handleRenewConfirm(renewPanel.habitualMethod)}
                       >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Confirmar {formatCOP(FIXED_FEE_COP)}</span>
+                        {loadingId === c.id ? (
+                          <>
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            <span>Procesando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Confirmar {formatCOP(FIXED_FEE_COP)}</span>
+                          </>
+                        )}
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={handleRenewCancel}
-                        disabled={loadingId === c.id}
+                        disabled={loadingId === c.id || isPending}
                       >
                         <X className="w-3.5 h-3.5" />
                         <span>Cancelar</span>
@@ -246,23 +260,41 @@ export function ClientList({
                     <Button
                       variant="primary"
                       size="sm"
-                      disabled={loadingId === c.id}
+                      disabled={loadingId === c.id || isPending}
                       onClick={() => handleRenewClick(c.id, c.payment_method)}
                       title={`Renovar suscripción de ${formatCOP(FIXED_FEE_COP)}`}
                     >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Renovar</span>
+                      {loadingId === c.id ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          <span>Procesando...</span>
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Renovar</span>
+                        </>
+                      )}
                     </Button>
 
                     <Button
                       variant="secondary"
                       size="sm"
-                      disabled={loadingId === c.id}
+                      disabled={loadingId === c.id || isPending}
                       onClick={() => handleAttendanceClick(c.id)}
                       title="Marcar ingreso del día"
                     >
-                      <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Entró</span>
+                      {loadingId === c.id ? (
+                        <>
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
+                          <span>Registrando...</span>
+                        </>
+                      ) : (
+                        <>
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Entró</span>
+                        </>
+                      )}
                     </Button>
 
                     <a

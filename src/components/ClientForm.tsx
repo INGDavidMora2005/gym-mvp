@@ -199,14 +199,14 @@ export function ClientForm({
               Cancelar
             </Button>
           </Link>
-          <SubmitButton size="md" className="flex-1">
+          <SubmitButton size="md" className="flex-1" loadingText="Registrando cliente...">
             <UserPlus className="w-4 h-4" />
             <span>{submitLabel}</span>
           </SubmitButton>
         </div>
       ) : (
         <div className="flex items-center justify-between pt-2">
-          <SubmitButton size="sm">{submitLabel}</SubmitButton>
+          <SubmitButton size="sm" loadingText="Guardando cambios...">{submitLabel}</SubmitButton>
         </div>
       )}
     </form>
