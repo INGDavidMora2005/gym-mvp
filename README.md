@@ -48,10 +48,15 @@ gym-app/
 │   ├── schema.sql            # Instalación limpia: tablas, índices y RLS deny-all
 │   └── migrations/
 │       ├── 001_endurecimiento.sql  # Endurecimiento para bases ya existentes
-│       └── 002_normalizar_telefonos.sql  # Normaliza teléfonos a 10 dígitos
+│       ├── 002_normalizar_telefonos.sql  # Normaliza teléfonos a 10 dígitos
+│       ├── 003_asistencia_unica_por_dia.sql  # Índice único asistencia por día
+│       ├── 004_anulaciones_y_auditoria.sql  # Anulaciones y tabla auditoría
+│       ├── 005_vista_resumen_clientes.sql  # Vista client_overview
+│       ├── 006_metodo_pago_y_cierres.sql  # Método de pago y cierres de caja
+│       └── 007_auditoria_exportaciones.sql  # Auditoría exportaciones
 ├── .github/
 │   └── workflows/
-│       └── ci.yml            # CI: typecheck, tests y build en cada push/PR
+│       └── ci.yml            # CI: typecheck, lint, tests y build
 ├── src/
 │   ├── app/
 │   │   ├── auth/login/       # Pantalla de inicio de sesión (Server Action)
@@ -59,31 +64,39 @@ gym-app/
 │   │   ├── dashboard/        # Dashboard principal con métricas e indicadores
 │   │   ├── expirations/      # Vista de alertas de vencimientos
 │   │   ├── reports/          # Reportes financieros y gráficos de ingresos
+│   │   ├── caja/             # Resumen y cierres de caja diarios
+│   │   ├── attendance/       # Control de asistencia diaria
 │   │   ├── globals.css       # Configuración global de estilos
 │   │   └── layout.tsx        # Layout principal de la aplicación
 │   ├── components/
 │   │   ├── ClientList.tsx    # Componente interactivo de búsqueda y filtrado
 │   │   ├── Navigation.tsx    # Barra de navegación responsive (Desktop/Mobile)
 │   │   ├── RevenueChart.tsx  # Gráfico de barras de ingresos
+│   │   ├── ThemeToggle.tsx   # Toggle de tema claro/oscuro
+│   │   ├── Skeletons.tsx     # Skeletons de carga por página
 │   │   └── UIComponents.tsx  # Componentes reutilizables (Card, Button, StatusBadge)
 │   ├── lib/
 │   │   ├── auth.ts           # Helpers de verificación de dueños y sesión
 │   │   ├── db.ts             # Consultas de métricas, ingresos e historial
 │   │   ├── supabase/         # Clientes Supabase de servidor, admin y middleware
-│   │   └── utils.ts          # Formateo COP, fechas y generador de mensajes WhatsApp
+│   │   ├── utils.ts          # Formateo COP, fechas y generador de mensajes WhatsApp
+│   │   ├── dates.ts          # Utilidades de zona horaria Bogotá
+│   │   ├── audit.ts          # Registro de auditoría
+│   │   └── excel-report.ts   # Generación de reporte Excel
 │   └── types/
 │       └── index.ts          # Interfaces y tipos del dominio
 ├── .env.example              # Plantilla de variables de entorno
 ├── next.config.js            # Configuración de Next.js
 ├── tailwind.config.js        # Configuración de Tailwind CSS
-└── package.json              # Dependencias y scripts de NPM
+├── package.json              # Dependencias y scripts de NPM
+└── eslint.config.mjs         # Configuración ESLint flat config
 ```
 
 ---
 
 ## ⚙️ Requisitos Previos
 
-- [Node.js](https://nodejs.org/) v18.17 o superior.
+- [Node.js](https://nodejs.org/) v22 o superior.
 - Cuenta en [Supabase](https://supabase.com/) (Plan Gratuito).
 - Gestor de paquetes `npm` (incluido en Node.js).
 
@@ -109,7 +122,6 @@ Crea un archivo `.env.local` en la raíz del proyecto basándote en `.env.exampl
 NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-publica
 SUPABASE_SERVICE_ROLE_KEY=tu-clave-secreta
-NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
 > **Nota:** Puedes obtener las llaves en Supabase desde **Settings > API Keys**.
@@ -369,7 +381,7 @@ Abre tu navegador en [http://localhost:3000](http://localhost:3000) e ingresa co
 - `npm run dev`: Ejecuta el entorno de desarrollo.
 - `npm run build`: Compila el proyecto para producción.
 - `npm run start`: Inicia el servidor de producción previamente compilado.
-- `npm run lint`: Ejecuta el linter de código.
+- `npm run lint`: Ejecuta ESLint (flat config).
 - `npm test`: Ejecuta las pruebas unitarias con Vitest.
 
 ---
@@ -378,7 +390,7 @@ Abre tu navegador en [http://localhost:3000](http://localhost:3000) e ingresa co
 
 El workflow `.github/workflows/ci.yml` se ejecuta en cada push a `master` y en cada
 pull request. Con Node.js 22 instala dependencias con `npm ci` (caché de npm
-habilitada) y ejecuta, en orden: `npx tsc --noEmit`, `npm test` y `npm run build`.
+habilitada) y ejecuta, en orden: `npx tsc --noEmit`, `npm run lint`, `npm test` y `npm run build`.
 El build usa variables de entorno falsas solo para compilar; no se guardan secretos
 reales en el repositorio.
 
