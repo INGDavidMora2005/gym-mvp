@@ -2,7 +2,7 @@ import { requireOwner } from '@/lib/auth';
 import { fetchDashboardStats, fetchMonthlyRevenue } from '@/lib/db';
 import { Navigation } from '@/components/Navigation';
 import { Card } from '@/components/UIComponents';
-import { RevenueChart } from '@/components/RevenueChart';
+import { RevenueChartLazy } from '@/components/RevenueChartLazy';
 import { formatCOP } from '@/lib/utils';
 import { toBogotaDayKey, startOfBogotaMonth } from '@/lib/dates';
 import { DollarSign, Calendar, TrendingUp, Users, Download } from 'lucide-react';
@@ -79,7 +79,7 @@ export default async function ReportsPage() {
         <Card className="space-y-3">
           <h2 className="font-display text-lg font-semibold text-ink-900">Ingresos - Últimos 6 Meses</h2>
           <div className="h-72">
-            <RevenueChart data={revenueData} />
+            <RevenueChartLazy data={revenueData} />
           </div>
         </Card>
 

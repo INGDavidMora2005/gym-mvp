@@ -3,38 +3,49 @@
 import { useEffect, useState } from 'react';
 import { Sun, Moon } from 'lucide-react';
 
-export function ThemeToggle({ className = '' }: { className?: string }) {
-  const [mounted, setMounted] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+function getInitialTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    if (saved) return saved;
+  } catch {
+    // Ignore private mode / quota / SecurityError
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => getInitialTheme());
+  const [mounted, setMounted] = useState(false);
+
+  // Apply theme to document whenever it changes
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
+  // Initialize mounted state and set up listeners
   useEffect(() => {
     setMounted(true);
-    // Read initial theme from localStorage or system preference
-    const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial = saved ?? (prefersDark ? 'dark' : 'light');
-    setTheme(initial);
-    document.documentElement.classList.toggle('dark', initial === 'dark');
-  }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-    
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'theme' && e.newValue) {
         const newTheme = e.newValue as 'light' | 'dark';
         setTheme(newTheme);
-        document.documentElement.classList.toggle('dark', newTheme === 'dark');
       }
     };
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
-      const saved = localStorage.getItem('theme');
-      if (!saved) {
+      try {
+        const saved = localStorage.getItem('theme');
+        if (!saved) {
+          const newTheme = e.matches ? 'dark' : 'light';
+          setTheme(newTheme);
+        }
+      } catch {
+        // Ignore private mode / quota / SecurityError
         const newTheme = e.matches ? 'dark' : 'light';
         setTheme(newTheme);
-        document.documentElement.classList.toggle('dark', newTheme === 'dark');
       }
     };
 
@@ -44,12 +55,11 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       mediaQuery.removeEventListener('change', handleChange);
       window.removeEventListener('storage', handleStorage);
     };
-  }, [mounted]);
+  }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
     try {
       localStorage.setItem('theme', newTheme);
     } catch {

@@ -15,6 +15,8 @@ yarn-error.log*
 .env.development.local
 .env.production.local
 .env.test.local
+.env*
+!.env.example
 
 # Supabase
 .supabase/
@@ -40,3 +42,6 @@ coverage/
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Vercel
+.vercel

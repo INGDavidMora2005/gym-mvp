@@ -139,15 +139,17 @@ export function SkeletonReportCard() {
 }
 
 export function SkeletonChart() {
+  // Fixed heights to avoid Math.random() during render (impure function)
+  const heights = [120, 80, 160, 100, 140, 60];
   return (
     <div role="status" aria-label="Cargando gráfico" className="bg-surface rounded-2xl border border-ink-200 p-6 h-72">
       <div className={`${baseSkeleton} h-6 w-40 rounded mb-4`} />
       <div className="flex items-end justify-between h-[260px] px-2">
-        {[...Array(6)].map((_, i) => (
+        {heights.map((height, i) => (
           <div
             key={i}
             className={`${baseSkeleton} w-full max-w-[60px] rounded-t-xl`}
-            style={{ height: `${Math.random() * 180 + 40}px` }}
+            style={{ height: `${height}px` }}
           />
         ))}
       </div>
