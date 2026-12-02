@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Card } from '@/components/UIComponents';
 
 // Lazy load RevenueChart with SSR disabled to reduce initial bundle size
 const RevenueChart = dynamic(
@@ -9,11 +8,7 @@ const RevenueChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <Card className="h-72 flex items-center justify-center bg-surface border-ink-200">
-        <div className="w-full h-full flex items-center justify-center">
-          <div className="animate-pulse bg-ink-200 rounded-xl w-full h-full max-w-[600px]" />
-        </div>
-      </Card>
+      <div className="animate-pulse bg-ink-200 rounded-xl w-full h-72" />
     ),
   }
 );

@@ -43,7 +43,6 @@ export interface ReportWorkbookInput {
 const BRAND_700 = 'FF1A3DA0';
 const BRAND_500 = 'FF2F66E6';
 const BRAND_300 = 'FF8FB4FF';
-const BRAND_200 = 'FFBCD3FF';
 const BRAND_50 = 'FFEEF4FF';
 const EMERALD_600 = 'FF059669';
 const EMERALD_300 = 'FF6EE7B7';
@@ -79,13 +78,6 @@ function dayKeyToDate(dayKey: string): Date {
 function formatDayKeyDMY(dayKey: string): string {
   const [year, month, day] = dayKey.split('-');
   return `${day}/${month}/${year}`;
-}
-
-/** dd/mm/yyyy de un Date construido con Date.UTC. */
-function formatWallDMY(date: Date): string {
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${String(date.getUTCFullYear())}`;
 }
 
 /** dd/mm/yyyy hh:mm (hora de Bogotá). */

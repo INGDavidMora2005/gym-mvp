@@ -5,8 +5,12 @@ import { Sun, Moon } from 'lucide-react';
 
 function getInitialTheme(): 'light' | 'dark' {
   if (typeof window === 'undefined') return 'light';
-  const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
-  if (saved) return saved;
+  try {
+    const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    if (saved) return saved;
+  } catch {
+    // Ignore private mode / quota / SecurityError
+  }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
@@ -32,8 +36,14 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
-      const saved = localStorage.getItem('theme');
-      if (!saved) {
+      try {
+        const saved = localStorage.getItem('theme');
+        if (!saved) {
+          const newTheme = e.matches ? 'dark' : 'light';
+          setTheme(newTheme);
+        }
+      } catch {
+        // Ignore private mode / quota / SecurityError
         const newTheme = e.matches ? 'dark' : 'light';
         setTheme(newTheme);
       }

@@ -1,9 +1,5 @@
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import nextTypescript from 'eslint-config-next/typescript';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default [
   {
@@ -26,8 +22,8 @@ export default [
       ],
       // React rules - only warn for minor issues
       'react/no-unescaped-entities': 'warn',
-      // Allow console in development
-      'no-console': 'warn',
+      // Allow console.error and console.warn in development
+      'no-console': ['warn', { allow: ['error', 'warn'] }],
       // setMounted pattern is necessary for SSR hydration - warn only
       'react-hooks/set-state-in-effect': 'warn',
       // Allow explicit any in test files
