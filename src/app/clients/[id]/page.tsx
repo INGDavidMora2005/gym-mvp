@@ -87,7 +87,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const habitualMethod = client.payment_method as PaymentMethod;
 
   return (
-    <div className="min-h-screen flex flex-col pb-12">
+    <div className="min-h-screen flex flex-col pb-20 md:pb-8">
       <Navigation ownerName={owner.name} />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">

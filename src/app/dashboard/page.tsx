@@ -55,7 +55,7 @@ export default async function DashboardPage({
             <div className="p-3 bg-brand-50 text-brand-600 rounded-xl"><Users className="w-6 h-6" /></div>
             <div>
               <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider">Total Clientes</p>
-              <p className="text-2xl font-bold text-ink-900">{stats.total_clients}</p>
+              <p className="text-2xl font-bold text-ink-900" title={String(stats.total_clients)}>{stats.total_clients}</p>
             </div>
           </Card>
           <Card className="flex items-center gap-4">
@@ -74,9 +74,9 @@ export default async function DashboardPage({
           </Card>
           <Card className="flex items-center gap-4">
             <div className="p-3 bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 rounded-xl"><DollarSign className="w-6 h-6" /></div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider">Ingresos Este Mes</p>
-              <p className="text-xl font-bold text-ink-900">{formatCOP(stats.revenue_this_month)}</p>
+              <p className="text-xl sm:text-2xl font-bold text-ink-900 break-words" title={formatCOP(stats.revenue_this_month)}>{formatCOP(stats.revenue_this_month)}</p>
               <p className="text-[11px] text-ink-500">
                 {stats.payments_this_month === 1
                   ? '1 pago'

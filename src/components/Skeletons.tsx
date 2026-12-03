@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Download } from 'lucide-react';
 
 /**
  * Skeleton loading components that mimic the structure of each page
@@ -11,36 +12,42 @@ const baseSkeleton = 'bg-ink-200 rounded animate-pulse motion-reduce:animate-non
 
 export function SkeletonNav() {
   return (
-    <header role="status" aria-label="Cargando navegación" className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-ink-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-3">
-            <div className={`${baseSkeleton} w-10 h-10 rounded-xl`} />
-            <div className="space-y-1">
-              <div className={`${baseSkeleton} h-6 w-40 rounded`} />
-              <div className={`${baseSkeleton} h-4 w-32 rounded`} />
+    <>
+      <header role="status" aria-label="Cargando navegación" className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-ink-200 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`${baseSkeleton} w-10 h-10 rounded-xl`} />
+              <div className="min-w-0">
+                <div className={`${baseSkeleton} h-6 w-32 rounded`} />
+                <div className={`${baseSkeleton} h-4 w-24 rounded`} />
+              </div>
+            </div>
+            <nav className="hidden md:flex items-center gap-1">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className={`${baseSkeleton} h-10 w-24 rounded-lg`} />
+              ))}
+            </nav>
+            <div className="flex items-center gap-3">
+              <div className={`${baseSkeleton} h-10 w-32 rounded-xl`} />
+              <div className={`${baseSkeleton} h-10 w-10 rounded-xl`} />
+              <div className={`${baseSkeleton} h-10 w-10 rounded-xl`} />
             </div>
           </div>
-          <nav className="hidden md:flex items-center gap-1">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className={`${baseSkeleton} h-10 w-24 rounded-lg`} />
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            <div className={`${baseSkeleton} h-10 w-32 rounded-xl`} />
-            <div className={`${baseSkeleton} h-10 w-10 rounded-xl`} />
-            <div className={`${baseSkeleton} h-10 w-10 rounded-xl`} />
-          </div>
         </div>
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-ink-200 shadow-lg px-1 py-1">
-          <div className="flex justify-around items-center">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className={`${baseSkeleton} h-24 w-16 rounded-lg flex flex-col items-center gap-1`} />
-            ))}
-          </div>
+      </header>
+      <nav
+        aria-label="Navegación principal"
+        role="status"
+        className="md:hidden fixed inset-x-0 bottom-0 z-50 bg-surface border-t border-ink-200 shadow-lg px-1 py-1 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="flex justify-around items-center">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className={`${baseSkeleton} h-16 w-16 rounded-lg flex flex-col items-center gap-1`} />
+          ))}
         </div>
-      </div>
-    </header>
+      </nav>
+    </>
   );
 }
 
@@ -427,9 +434,9 @@ export function SkeletonReports() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <div>
           <div className={`${baseSkeleton} h-8 w-48 rounded`} />
-          <div className={`${baseSkeleton} h-4 w-64 rounded mt-1`} />
+          <div className={`${baseSkeleton} h-4 w-56 rounded mt-1`} />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(3)].map((_, i) => (
             <SkeletonReportCard key={i} />
           ))}
@@ -440,10 +447,25 @@ export function SkeletonReports() {
         </div>
         <div className="bg-surface rounded-2xl border border-ink-200 p-6">
           <div className={`${baseSkeleton} h-6 w-40 rounded border-b border-ink-200 pb-3 mb-4`} />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className={`${baseSkeleton} h-16 w-full rounded-xl`} />
-            ))}
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-ink-200">
+              <thead>
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">{/* Month */}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">{/* Payments */}</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">{/* Revenue */}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink-100">
+                {[...Array(6)].map((_, i) => (
+                  <tr key={i} className="hover:bg-ink-50 transition-colors">
+                    <td className="px-3 py-2 text-sm font-medium text-ink-900 truncate max-w-[80px]">{/* Skeleton month */}</td>
+                    <td className="px-3 py-2 text-right text-xs text-ink-600">{/* Skeleton payments */}</td>
+                    <td className="px-3 py-2 text-right text-sm font-bold text-ink-900">{/* Skeleton revenue */}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
         <div className="bg-surface rounded-2xl border border-ink-200 p-6 space-y-4">
@@ -452,10 +474,24 @@ export function SkeletonReports() {
             <div className={`${baseSkeleton} h-6 w-32 rounded`} />
           </div>
           <div className={`${baseSkeleton} h-4 w-full rounded`} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-            <div className={`${baseSkeleton} h-10 w-full rounded-lg`} />
-            <div className={`${baseSkeleton} h-10 w-full rounded-lg`} />
-            <div className={`${baseSkeleton} h-10 w-full sm:col-span-2 lg:col-span-2 rounded-lg`} />
+          <div className="overflow-x-auto">
+            <form className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end min-w-[360px]">
+              <div>
+                <label className="block text-xs font-medium text-ink-700 mb-1">{/* From label */}</label>
+                <div className={`${baseSkeleton} w-full px-3 py-2 rounded-lg`} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-ink-700 mb-1">{/* To label */}</label>
+                <div className={`${baseSkeleton} w-full px-3 py-2 rounded-lg`} />
+              </div>
+              <button
+                type="submit"
+                className="sm:col-span-2 lg:col-span-2 px-4 py-2.5 rounded-lg bg-brand-solid text-white text-sm font-medium flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                <span>Descargar reporte (Excel)</span>
+              </button>
+            </form>
           </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
