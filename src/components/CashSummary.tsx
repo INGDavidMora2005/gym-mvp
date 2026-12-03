@@ -30,7 +30,7 @@ export function CashSummary({ payments, businessDate, currentExpected }: CashSum
         <Card className="lg:col-span-1">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-brand-50 text-brand-600 rounded-xl">💰</div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider">Total del día</p>
               <p className="text-2xl font-bold text-ink-900">{formatCOP(summary.total)}</p>
             </div>
@@ -41,7 +41,7 @@ export function CashSummary({ payments, businessDate, currentExpected }: CashSum
         <Card className="lg:col-span-1">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 rounded-xl">💵</div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider">Efectivo esperado</p>
               <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{formatCOP(currentExpected)}</p>
             </div>
@@ -52,7 +52,7 @@ export function CashSummary({ payments, businessDate, currentExpected }: CashSum
         <Card className="lg:col-span-1">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 rounded-xl">📊</div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-ink-500 uppercase tracking-wider">Métodos usados</p>
               <p className="text-2xl font-bold text-ink-900">
                 {methods.filter((m) => summary.byMethod[m.key].count > 0).length} / {methods.length}
@@ -73,7 +73,7 @@ export function CashSummary({ payments, businessDate, currentExpected }: CashSum
           </span>
           Desglose por método
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           {methods.map(({ key, label, icon }) => {
             const data = summary.byMethod[key];
             const isZero = data.count === 0;
@@ -92,7 +92,7 @@ export function CashSummary({ payments, businessDate, currentExpected }: CashSum
                     {label}
                   </span>
                 </div>
-                <p className={`text-xl font-bold ${isZero ? 'text-ink-300' : 'text-ink-900'}`}>
+                <p className={`text-xl sm:text-2xl font-bold ${isZero ? 'text-ink-300' : 'text-ink-900'}`}>
                   {formatCOP(data.total)}
                 </p>
                 <p className={`text-xs ${isZero ? 'text-ink-400' : 'text-ink-500'}`}>

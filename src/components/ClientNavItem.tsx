@@ -21,12 +21,13 @@ export function ClientNavItem({ href, icon: Icon, label }: ClientNavItemProps) {
   return (
     <Link
       href={href}
-      className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-xs font-medium transition-all ${
+      className={`flex flex-col items-center gap-1 py-2 px-3 rounded-lg text-xs font-medium transition-all min-h-[44px] min-w-[44px] flex-1 items-center justify-center ${
         isActiva ? 'text-brand-600 font-semibold' : 'text-ink-500 hover:text-ink-900'
       }`}
+      aria-label={label}
     >
-      <Icon className="w-5 h-5" />
-      <span className="leading-tight">{label}</span>
+      <Icon className="w-5 h-5" aria-hidden="true" />
+      <span className="leading-tight text-xs sm:text-sm">{label}</span>
     </Link>
   );
 }

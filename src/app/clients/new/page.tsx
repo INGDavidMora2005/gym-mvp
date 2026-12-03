@@ -10,7 +10,7 @@ export default async function NewClientPage() {
   const owner = await requireOwner();
 
   return (
-    <div className="min-h-screen flex flex-col pb-12">
+    <div className="min-h-screen flex flex-col pb-20 md:pb-8">
       <Navigation ownerName={owner.name} />
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-8">
